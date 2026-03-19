@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX — F1 Intelligence Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8002D;
+    --red-dark: #a5001e;
+    --gold: #F5C518;
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #191919;
+    --surface3: #222222;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(232,0,45,0.35);
+    --text: #f0efeb;
+    --muted: #888;
+    --muted2: #555;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'Barlow', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: 56px;
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--red); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    border: none; background: none;
+  }
+  .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .nav-tab.active { color: var(--text); background: rgba(232,0,45,0.12); border: 0.5px solid var(--border-accent); }
+  /* HERO STRIP */
+  .hero-strip {
+    margin-top: 56px;
+    background: linear-gradient(135deg, #0d0000 0%, #0a0000 40%, #080808 100%);
+    border-bottom: 0.5px solid var(--border-accent);
+    padding: 32px 32px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-strip::before {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 40%;
+    background: radial-gradient(ellipse at right center, rgba(232,0,45,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+  /* LAYOUT */
+  .main { padding: 24px 32px 80px; max-width: 1400px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  /* SECTION HEADER */
+  .section-hd {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 16px; margin-top: 32px;
+  }
+  .section-hd:first-child { margin-top: 0; }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .section-line {
+    flex: 1; height: 0.5px; background: var(--border); margin-bottom: 3px;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    background: rgba(232,0,45,0.1);
+    border: 0.5px solid rgba(232,0,45,0.25);
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  /* GRID */
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.12); }
+  .card-accent {
+    border-color: var(--border-accent);
+    background: linear-gradient(135deg, #0e0000 0%, var(--surface) 100%);
+  }
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .card-value {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .card-sub { font-size: 12px; color: var(--muted); }
+  /* NEXT RACE CARD */
+  .next-race {
+    background: var(--surface);
+    border: 0.5px solid var(--border-accent);
+    border-radius: 6px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+    position: relative;
+    overflow: hidden;
+  }
+  .next-race::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+  }
+  .race-round { font-family: var(--font-mono); font-size: 11px; color: var(--red); letter-spacing: 0.1em; margin-bottom: 4px; }
+  .race-name { font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: 0.04em; line-height: 1; margin-bottom: 6px; }
+  .race-circuit { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .countdown-row { display: flex; gap: 16px; }
+  .cd-unit { text-align: center; }
+  .cd-num { font-family: var(--font-display); font-size: 36px; font-weight: 700; line-height: 1; color: var(--text); }
+  .cd-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; color: var(--muted2); text-transform: uppercase; margin-top: 2px; }
+  .cd-sep { font-family: var(--font-display); font-size: 30px; font-weight: 300; color: var(--muted2); padding-top: 4px; }
+  /* STANDINGS TABLE */
+  .standings-table { width: 100%; border-collapse: collapse; }
+  .standings-table th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .standings-table td {
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 14px;
+  }
+  .standings-table tr:last-child td { border-bottom: none; }
+  .standings-table tr:hover td { background: rgba(255,255,255,0.025); }
+  .pos { font-family: var(--font-mono); font-size: 12px; color: var(--muted); width: 32px; }
+  .pos-1 { color: var(--gold) !important; }
+  .pos-2 { color: #C0C0C0 !important; }
+  .pos-3 { color: #CD7F32 !important; }
+  .driver-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+  .driver-code { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: 6px; }
+  .team-pill {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: var(--surface3);
+    border: 0.5px solid var(--border);
+  }
+  .pts { font-family: var(--font-display); font-size: 20px; font-weight: 700; text-align: right; }
+  .pts-bar-wrap { width: 80px; }
+  .pts-bar { height: 3px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
+  .pts-fill { height: 100%; border-radius: 2px; background: var(--red); transition: width 0.8s ease; }
+  /* AI PREDICTOR */
+  .ai-panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ai-header {
+    padding: 16px 20px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(90deg, #0a0000, var(--surface));
+  }
+  .ai-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px rgba(232,0,45,0.5);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.85)} }
+  .ai-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .ai-body { padding: 20px; }
+  .ai-controls { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .ai-select {
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+    flex: 1; min-width: 160px;
+  }
+  .ai-select:focus { border-color: rgba(232,0,45,0.5); }
+  .ai-btn {
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 24px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .ai-btn:hover { background: #ff1a3d; transform: translateY(-1px); }
+  .ai-btn:active { transform: translateY(0); }
+  .ai-btn:disabled { background: var(--muted2); cursor: not-allowed; transform: none; }
+  .ai-output {
+    min-height: 180px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .ai-output .thinking {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .thinking-dots span {
+    display: inline-block;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--red);
+    animation: tdot 1.4s ease-in-out infinite;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes tdot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+  .prediction-result { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+  .pred-winner {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0 16px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .pred-pos {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+    min-width: 36px;
+  }
+  .pred-driver-name {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .pred-prob-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .pred-prob-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), #ff6b00);
+    border-radius: 2px;
+    transition: width 1s ease 0.3s;
+  }
+  .pred-breakdown { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .pred-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .pred-row:last-child { border-bottom: none; }
+  .pred-n { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+  .pred-pct {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pred-mini-bar { width: 60px; height: 3px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
+  .pred-mini-fill { height: 100%; background: var(--red); border-radius: 2px; opacity: 0.5; }
+  /* RESULTS */
+  .result-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .result-header {
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface2);
+  }
+  .result-gp { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .result-date { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .podium-row { display: flex; gap: 0; }
+  .podium-item {
+    flex: 1;
+    padding: 12px 16px;
+    border-right: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .podium-item:last-child { border-right: none; }
+  .p-pos { font-family: var(--font-mono); font-size: 11px; min-width: 18px; }
+  .p-name { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+  .p-time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 1px; }
+  /* CALENDAR */
+  .cal-item {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .cal-item:hover { border-color: rgba(255,255,255,0.12); }
+  .cal-item.upcoming { border-color: var(--border-accent); }
+  .cal-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--muted2);
+    min-width: 36px;
+    line-height: 1;
+  }
+  .cal-item.upcoming .cal-num { color: var(--red); }
+  .cal-info { flex: 1; }
+  .cal-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .cal-date { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .cal-status {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .cal-status.done { color: var(--muted2); background: var(--surface3); }
+  .cal-status.next { color: var(--red); background: rgba(232,0,45,0.1); border: 0.5px solid rgba(232,0,45,0.25); animation: pulse-border 2s ease-in-out infinite; }
+  @keyframes pulse-border { 0%,100%{border-color:rgba(232,0,45,0.25)} 50%{border-color:rgba(232,0,45,0.6)} }
+  .cal-status.upcoming { color: var(--muted); background: var(--surface2); }
+  .cal-winner { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--muted); text-align: right; }
+  /* TEAM COLORS */
+  .tc-mclaren { color: #FF8000; }
+  .tc-redbull { color: #3671C6; }
+  .tc-mercedes { color: #27F4D2; }
+  .tc-ferrari { color: #E8002D; }
+  .tc-williams { color: #64C4FF; }
+  .tc-aston { color: #229971; }
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 2px; }
+  /* RESPONSIVE */
+  @media(max-width: 900px) {
+    .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    nav { padding: 0 16px; }
+    .main { padding: 16px 16px 60px; }
+    .hero-strip { padding: 20px 16px; }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 5px 10px; font-size: 12px; }
+  }
+  @media(max-width: 600px) {
+    .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
+    .podium-row { flex-direction: column; }
+    .podium-item { border-right: none; border-bottom: 0.5px solid var(--border); }
+    .podium-item:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">APE<span>X</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('predictor')">AI Predictor</button>
+    <button class="nav-tab" onclick="showPage('standings')">Standings</button>
+    <button class="nav-tab" onclick="showPage('calendar')">Calendar</button>
+  </div>
+</nav>
+
+<div class="hero-strip">
+  <div class="hero-label">// 2025 Formula One World Championship</div>
+  <div class="hero-title">F1 INTELLIGENCE HUB</div>
+  <div class="hero-sub">Live data · AI predictions · Season analytics</div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page active">
+    <!-- Stats Row -->
+    <div class="section-hd">
+      <div class="section-title">Season Overview</div>
+      <div class="section-line"></div>
+      <div class="badge">Round 6 Complete</div>
+    </div>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-label">Championship Leader</div>
+        <div class="card-value tc-mclaren">Piastri</div>
+        <div class="card-sub">McLaren · 148 pts</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Constructor Leader</div>
+        <div class="card-value">McLaren</div>
+        <div class="card-sub">256 combined pts</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Different Winners</div>
+        <div class="card-value">3</div>
+        <div class="card-sub">Piastri · Norris · Verstappen</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Next Race</div>
+        <div class="card-value" style="font-size:22px;line-height:1.2">Emilia Romagna</div>
+        <div class="card-sub" style="color:var(--red)">Round 7 · May 18</div>
+      </div>
+    </div>
+
+    <!-- Next Race Countdown -->
+    <div class="section-hd">
+      <div class="section-title">Next Race</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="next-race" style="margin-bottom:16px">
+      <div>
+        <div class="race-round">Round 7 · Sprint Weekend</div>
+        <div class="race-name">EMILIA ROMAGNA<br>GRAND PRIX</div>
+        <div class="race-circuit">Autodromo Enzo e Dino Ferrari · Imola, Italy</div>
+        <div class="countdown-row">
+          <div class="cd-unit"><div class="cd-num" id="cd-d">00</div><div class="cd-label">Days</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-num" id="cd-h">00</div><div class="cd-label">Hours</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-num" id="cd-m">00</div><div class="cd-label">Min</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-num" id="cd-s">00</div><div class="cd-label">Sec</div></div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:4px">Race Start</div>
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:700">15:00</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">CET · May 18</div>
+        <div style="margin-top:12px">
+          <button class="ai-btn" style="font-size:13px;padding:7px 16px" onclick="showPage('predictor')">Predict Winner →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Results -->
+    <div class="section-hd">
+      <div class="section-title">Recent Results</div>
+      <div class="section-line"></div>
+    </div>
+    <div id="recent-results"></div>
+  </div>
+
+  <!-- PREDICTOR PAGE -->
+  <div id="page-predictor" class="page">
+    <div class="section-hd" style="margin-top:0">
+      <div class="section-title">AI Race Predictor</div>
+      <div class="section-line"></div>
+      <div class="badge">Powered by Claude</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="card" style="padding:14px 16px">
+        <div class="card-label">Model</div>
+        <div style="font-family:var(--font-display);font-size:16px;font-weight:700">Claude Sonnet</div>
+        <div class="card-sub">Contextual race analysis</div>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        <div class="card-label">Data Sources</div>
+        <div style="font-family:var(--font-display);font-size:16px;font-weight:700">2025 Season</div>
+        <div class="card-sub">All 6 completed races</div>
+      </div>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-dot"></div>
+        <div class="ai-title">Race Prediction Engine</div>
+      </div>
+      <div class="ai-body">
+        <div class="ai-controls">
+          <select class="ai-select" id="pred-race">
+            <option value="Emilia Romagna GP">Emilia Romagna GP — Round 7</option>
+            <option value="Monaco GP">Monaco GP — Round 8</option>
+            <option value="Spanish GP">Spanish GP — Round 9</option>
+            <option value="Canadian GP">Canadian GP — Round 10</option>
+            <option value="Austrian GP">Austrian GP — Round 11</option>
+            <option value="British GP">British GP — Round 12</option>
+          </select>
+          <select class="ai-select" id="pred-focus">
+            <option value="overall">Overall Winner Prediction</option>
+            <option value="mclaren">McLaren Team Analysis</option>
+            <option value="redbull">Red Bull Prospects</option>
+            <option value="ferrari">Ferrari Outlook</option>
+            <option value="dark-horse">Dark Horse Candidates</option>
+          </select>
+          <button class="ai-btn" id="pred-btn" onclick="runPrediction()">Predict →</button>
+        </div>
+        <div class="ai-output" id="pred-output">
+          <div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;display:flex;align-items:center;gap:8px;height:100%;min-height:120px">
+            <span>Select a race and click Predict to generate an AI-powered race analysis</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STANDINGS PAGE -->
+  <div id="page-standings" class="page">
+    <div style="display:flex;gap:12px;margin-bottom:0">
+      <button id="tab-drivers" class="nav-tab active" onclick="switchStanding('drivers')" style="background:rgba(232,0,45,0.12);border:0.5px solid var(--border-accent);color:var(--text)">Drivers</button>
+      <button id="tab-constructors" class="nav-tab" onclick="switchStanding('constructors')">Constructors</button>
+    </div>
+    <div class="section-hd">
+      <div class="section-title">Drivers' Championship</div>
+      <div class="section-line"></div>
+      <div class="badge">After 6 Rounds</div>
+    </div>
+    <div id="standings-content"></div>
+  </div>
+
+  <!-- CALENDAR PAGE -->
+  <div id="page-calendar" class="page">
+    <div class="section-hd" style="margin-top:0">
+      <div class="section-title">2025 Race Calendar</div>
+      <div class="section-line"></div>
+      <div class="badge">24 Races</div>
+    </div>
+    <div id="calendar-content" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+</div>
+
+<script>
+// DATA
+const drivers = [
+  {pos:1,name:"Oscar Piastri",code:"PIA",team:"McLaren",pts:148,color:"tc-mclaren"},
+  {pos:2,name:"Lando Norris",code:"NOR",team:"McLaren",pts:128,color:"tc-mclaren"},
+  {pos:3,name:"Max Verstappen",code:"VER",team:"Red Bull",pts:108,color:"tc-redbull"},
+  {pos:4,name:"George Russell",code:"RUS",team:"Mercedes",pts:84,color:"tc-mercedes"},
+  {pos:5,name:"Charles Leclerc",code:"LEC",team:"Ferrari",pts:66,color:"tc-ferrari"},
+  {pos:6,name:"Lewis Hamilton",code:"HAM",team:"Ferrari",pts:48,color:"tc-ferrari"},
+  {pos:7,name:"Carlos Sainz",code:"SAI",team:"Williams",pts:34,color:"tc-williams"},
+  {pos:8,name:"Fernando Alonso",code:"ALO",team:"Aston Martin",pts:22,color:"tc-aston"},
+  {pos:9,name:"Kimi Antonelli",code:"ANT",team:"Mercedes",pts:18,color:"tc-mercedes"},
+  {pos:10,name:"Nico Hülkenberg",code:"HUL",team:"Sauber",pts:12,color:""},
+];
+
+const constructors = [
+  {pos:1,name:"McLaren",pts:276,color:"tc-mclaren"},
+  {pos:2,name:"Red Bull Racing",pts:132,color:"tc-redbull"},
+  {pos:3,name:"Mercedes",pts:102,color:"tc-mercedes"},
+  {pos:4,name:"Ferrari",pts:114,color:"tc-ferrari"},
+  {pos:5,name:"Williams",pts:36,color:"tc-williams"},
+  {pos:6,name:"Aston Martin",pts:24,color:"tc-aston"},
+  {pos:7,name:"Haas",pts:18,color:""},
+  {pos:8,name:"Alpine",pts:14,color:""},
+  {pos:9,name:"Sauber",pts:12,color:""},
+  {pos:10,name:"RB",pts:6,color:""},
+];
+
+const recentResults = [
+  {
+    gp:"Miami Grand Prix",date:"May 4, 2025",round:6,
+    podium:[
+      {pos:"1st",name:"Piastri",team:"McLaren",time:"1:27:40.000"},
+      {pos:"2nd",name:"Norris",team:"McLaren",time:"+4.208"},
+      {pos:"3rd",name:"Russell",team:"Mercedes",time:"+15.441"}
+    ]
+  },
+  {
+    gp:"Saudi Arabian Grand Prix",date:"Apr 20, 2025",round:5,
+    podium:[
+      {pos:"1st",name:"Piastri",team:"McLaren",time:"1:18:22.000"},
+      {pos:"2nd",name:"Russell",team:"Mercedes",time:"+5.311"},
+      {pos:"3rd",name:"Leclerc",team:"Ferrari",time:"+8.744"}
+    ]
+  },
+  {
+    gp:"Bahrain Grand Prix",date:"Apr 13, 2025",round:4,
+    podium:[
+      {pos:"1st",name:"Piastri",team:"McLaren",time:"1:29:55.000"},
+      {pos:"2nd",name:"Norris",team:"McLaren",time:"+2.112"},
+      {pos:"3rd",name:"Verstappen",team:"Red Bull",time:"+12.339"}
+    ]
+  },
+];
+
+const calendar = [
+  {round:1,name:"Australian GP",circuit:"Melbourne",date:"Mar 14–16",status:"done",winner:"Norris"},
+  {round:2,name:"Chinese GP",circuit:"Shanghai",date:"Mar 21–23",status:"done",winner:"Piastri"},
+  {round:3,name:"Japanese GP",circuit:"Suzuka",date:"Apr 4–6",status:"done",winner:"Verstappen"},
+  {round:4,name:"Bahrain GP",circuit:"Bahrain Int'l",date:"Apr 11–13",status:"done",winner:"Piastri"},
+  {round:5,name:"Saudi Arabian GP",circuit:"Jeddah",date:"Apr 18–20",status:"done",winner:"Piastri"},
+  {round:6,name:"Miami GP",circuit:"Miami Int'l",date:"May 2–4",status:"done",winner:"Piastri"},
+  {round:7,name:"Emilia Romagna GP",circuit:"Imola",date:"May 16–18",status:"next",winner:null},
+  {round:8,name:"Monaco GP",circuit:"Circuit de Monaco",date:"May 23–25",status:"upcoming",winner:null},
+  {round:9,name:"Spanish GP",circuit:"Circuit de Catalunya",date:"May 30 – Jun 1",status:"upcoming",winner:null},
+  {round:10,name:"Canadian GP",circuit:"Circuit Gilles Villeneuve",date:"Jun 13–15",status:"upcoming",winner:null},
+  {round:11,name:"Austrian GP",circuit:"Red Bull Ring",date:"Jun 27–29",status:"upcoming",winner:null},
+  {round:12,name:"British GP",circuit:"Silverstone",date:"Jul 4–6",status:"upcoming",winner:null},
+  {round:13,name:"Belgian GP",circuit:"Circuit de Spa",date:"Jul 25–27",status:"upcoming",winner:null},
+  {round:14,name:"Hungarian GP",circuit:"Hungaroring",date:"Aug 1–3",status:"upcoming",winner:null},
+  {round:15,name:"Dutch GP",circuit:"Zandvoort",date:"Aug 29–31",status:"upcoming",winner:null},
+  {round:16,name:"Italian GP",circuit:"Monza",date:"Sep 5–7",status:"upcoming",winner:null},
+  {round:17,name:"Azerbaijan GP",circuit:"Baku City Circuit",date:"Sep 19–21",status:"upcoming",winner:null},
+  {round:18,name:"Singapore GP",circuit:"Marina Bay Street Circuit",date:"Oct 3–5",status:"upcoming",winner:null},
+  {round:19,name:"United States GP",circuit:"COTA",date:"Oct 17–19",status:"upcoming",winner:null},
+  {round:20,name:"Mexico City GP",circuit:"Autodromo Hermanos Rodriguez",date:"Oct 24–26",status:"upcoming",winner:null},
+  {round:21,name:"São Paulo GP",circuit:"Interlagos",date:"Nov 7–9",status:"upcoming",winner:null},
+  {round:22,name:"Las Vegas GP",circuit:"Las Vegas Strip",date:"Nov 20–22",status:"upcoming",winner:null},
+  {round:23,name:"Qatar GP",circuit:"Lusail",date:"Nov 28–30",status:"upcoming",winner:null},
+  {round:24,name:"Abu Dhabi GP",circuit:"Yas Marina",date:"Dec 5–7",status:"upcoming",winner:null},
+];
+
+// PAGE NAV
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// COUNTDOWN
+function updateCountdown() {
+  const race = new Date('2025-05-18T15:00:00+02:00');
+  const now = new Date();
+  const diff = race - now;
+  if (diff <= 0) {
+    ['d','h','m','s'].forEach(u => document.getElementById('cd-'+u).textContent = '00');
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+// RENDER RECENT RESULTS
+function renderResults() {
+  const el = document.getElementById('recent-results');
+  el.innerHTML = recentResults.map(r => `
+    <div class="result-card">
+      <div class="result-header">
+        <div>
+          <div class="result-gp">${r.gp}</div>
+          <div class="result-date" style="margin-top:2px">Round ${r.round} · ${r.date}</div>
+        </div>
+      </div>
+      <div class="podium-row">
+        ${r.podium.map((p,i) => `
+          <div class="podium-item">
+            <div>
+              <div class="p-pos" style="color:${['var(--gold)','#C0C0C0','#CD7F32'][i]}">${p.pos}</div>
+              <div class="p-name">${p.name}</div>
+              <div class="p-time">${p.time}</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted)">${p.team}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+renderResults();
+
+// STANDINGS
+let standingMode = 'drivers';
+function switchStanding(mode) {
+  standingMode = mode;
+  document.querySelectorAll('#page-standings .nav-tab').forEach(t => {
+    t.classList.remove('active');
+    t.style.background = '';
+    t.style.border = '';
+    t.style.color = '';
+  });
+  const btn = document.getElementById('tab-' + mode);
+  btn.classList.add('active');
+  btn.style.background = 'rgba(232,0,45,0.12)';
+  btn.style.border = '0.5px solid rgba(232,0,45,0.35)';
+  btn.style.color = 'var(--text)';
+  const hd = document.querySelector('#page-standings .section-title');
+  hd.textContent = mode === 'drivers' ? "Drivers' Championship" : "Constructors' Championship";
+  renderStandings();
+}
+function renderStandings() {
+  const data = standingMode === 'drivers' ? drivers : constructors;
+  const maxPts = data[0].pts;
+  const el = document.getElementById('standings-content');
+  el.innerHTML = `
+    <table class="standings-table" style="background:var(--surface);border:0.5px solid var(--border);border-radius:6px;overflow:hidden">
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>Driver</th>
+          <th>Team</th>
+          <th style="width:120px"></th>
+          <th style="text-align:right;width:60px">PTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${data.map(d => `
+          <tr>
+            <td class="pos ${d.pos<=3?'pos-'+d.pos:''}">${String(d.pos).padStart(2,'0')}</td>
+            <td>
+              <span class="driver-name ${d.color||''}">${d.name}</span>
+              ${d.code ? `<span class="driver-code">${d.code}</span>` : ''}
+            </td>
+            <td><span class="team-pill">${d.team}</span></td>
+            <td>
+              <div class="pts-bar-wrap" style="width:100px">
+                <div class="pts-bar"><div class="pts-fill" style="width:${Math.round(d.pts/maxPts*100)}%"></div></div>
+              </div>
+            </td>
+            <td class="pts">${d.pts}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+renderStandings();
+
+// CALENDAR
+function renderCalendar() {
+  const el = document.getElementById('calendar-content');
+  el.innerHTML = calendar.map(r => `
+    <div class="cal-item ${r.status === 'next' ? 'upcoming' : ''}">
+      <div class="cal-num">${String(r.round).padStart(2,'0')}</div>
+      <div class="cal-info">
+        <div class="cal-name">${r.name}</div>
+        <div class="cal-date">${r.circuit} · ${r.date}</div>
+      </div>
+      ${r.winner ? `<div class="cal-winner">${r.winner}</div>` : ''}
+      <div class="cal-status ${r.status === 'done' ? 'done' : r.status === 'next' ? 'next' : 'upcoming'}">
+        ${r.status === 'done' ? 'Completed' : r.status === 'next' ? '▶ Next Race' : 'Upcoming'}
+      </div>
+    </div>`).join('');
+}
+renderCalendar();
+
+// AI PREDICTION
+async function runPrediction() {
+  const race = document.getElementById('pred-race').value;
+  const focus = document.getElementById('pred-focus').value;
+  const btn = document.getElementById('pred-btn');
+  const output = document.getElementById('pred-output');
+
+  btn.disabled = true;
+  btn.textContent = 'Analysing...';
+  output.innerHTML = `<div class="thinking"><span>Generating race prediction</span><div class="thinking-dots"><span></span><span></span><span></span></div></div>`;
+
+  const focusMap = {
+    'overall': 'an overall winner prediction for the top 5 finishers with probabilities',
+    'mclaren': 'a focused analysis on McLaren team prospects and Piastri vs Norris internal battle',
+    'redbull': 'Red Bull Racing and Verstappen\'s title fight prospects at this circuit',
+    'ferrari': 'Ferrari and Hamilton/Leclerc prospects given their difficult start to 2025',
+    'dark-horse': 'dark horse candidates who could upset the frontrunners at this circuit'
+  };
+
+  const prompt = `You are a Formula 1 race analyst for APEX, a premium F1 intelligence platform. Generate ${focusMap[focus]} for the 2025 ${race}.
+
+Context — 2025 season so far (6 races):
+- Standings: Piastri 148pts, Norris 128pts, Verstappen 108pts, Russell 84pts, Leclerc 66pts, Hamilton 48pts
+- McLaren have been dominant with Piastri winning Bahrain, Saudi Arabia, Miami and China. Norris won Australia.
+- Verstappen won Japan (his only win).
+- Russell has been remarkably consistent with 4 podiums.
+- Ferrari have struggled — Hamilton and Leclerc only have 1 podium each so far.
+- McLaren leads constructors' championship convincingly.
+
+Format your response as a sharp, professional race preview. Include:
+1. A bold predicted winner with brief reasoning (2-3 sentences)
+2. Your top 5 predicted finishers with a short % probability for each
+3. Key factors that could influence the result (circuit characteristics, tyre strategy, weather)
+4. One wildcard prediction
+
+Keep it concise, analytical, and direct. Use F1 technical terminology where appropriate. No fluff.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || 'No prediction generated.';
+    renderPrediction(text, race);
+  } catch (err) {
+    output.innerHTML = `<div style="color:var(--red);font-family:var(--font-mono);font-size:12px">Error connecting to AI. Check your connection and try again.</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Predict →';
+}
+
+function renderPrediction(text, race) {
+  const output = document.getElementById('pred-output');
+  output.innerHTML = `
+    <div class="prediction-result">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.1em;margin-bottom:12px;text-transform:uppercase">
+        AI Prediction · ${race} · Generated ${new Date().toLocaleTimeString()}
+      </div>
+      <div style="font-size:14px;line-height:1.8;white-space:pre-wrap;color:var(--text)">${text}</div>
+      <div style="margin-top:16px;padding-top:12px;border-top:0.5px solid var(--border);font-family:var(--font-mono);font-size:10px;color:var(--muted2)">
+        Predictions based on 2025 season data. For entertainment purposes only.
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
